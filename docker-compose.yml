@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: peercode-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: peercode
+      POSTGRES_PASSWORD: peercode_secret
+      POSTGRES_DB: peercode_arena
+    ports:
+      - "5432:5432"
+    volumes:
+      - peercode_pgdata:/var/lib/postgresql/data
+      - ./apps/api/prisma/rls.sql:/docker-entrypoint-initdb.d/99-rls.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peercode -d peercode_arena"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: peercode-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - peercode_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  peercode_pgdata:
+  peercode_redisdata:
