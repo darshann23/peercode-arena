@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CANDIDATE
+  INTERVIEWER
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum RoomStatus {
+  SCHEDULED
+  ACTIVE
+  COMPLETED
+}
+
+enum SubmissionStatus {
+  QUEUED
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  TLE
+  ERROR
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  fullName     String       @map("full_name") @db.VarChar(120)
+  email        String       @unique @db.VarChar(255)
+  passwordHash String       @map("password_hash")
+  role         Role         @default(CANDIDATE)
+  avatarColor  String?      @map("avatar_color") @db.VarChar(20)
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz()
+
+  createdProblems  Problem[]    @relation("CreatedProblems")
+  candidateRooms   Room[]       @relation("CandidateRooms")
+  interviewerRooms Room[]       @relation("InterviewerRooms")
+  submissions      Submission[]
+  rubrics          Rubric[]
+
+  @@map("users")
+}
+
+model Problem {
+  id          String       @id @default(uuid()) @db.Uuid
+  slug        String       @unique @db.VarChar(120)
+  title       String       @db.VarChar(200)
+  difficulty  Difficulty
+  topicTags   String[]     @map("topic_tags")
+  statementMd String       @map("statement_md") @db.Text
+  starterCode Json         @map("starter_code")
+  createdById String?      @map("created_by") @db.Uuid
+  createdBy   User?        @relation("CreatedProblems", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz()
+
+  testCases   TestCase[]
+  rooms       Room[]
+  submissions Submission[]
+
+  @@index([difficulty])
+  @@map("problems")
+}
+
+model TestCase {
+  id           String  @id @default(uuid()) @db.Uuid
+  problemId    String  @map("problem_id") @db.Uuid
+  problem      Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  inputData    String  @map("input_data") @db.Text
+  expectedOut  String  @map("expected_out") @db.Text
+  isHidden     Boolean @default(false) @map("is_hidden")
+  explanation  String? @db.Text
+
+  @@index([problemId])
+  @@map("test_cases")
+}
+
+model Room {
+  id            String     @id @default(uuid()) @db.Uuid
+  roomCode      String     @unique @map("room_code") @db.VarChar(16)
+  title         String?    @db.VarChar(160)
+  problemId     String     @map("problem_id") @db.Uuid
+  problem       Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  candidateId   String?    @map("candidate_id") @db.Uuid
+  candidate     User?      @relation("CandidateRooms", fields: [candidateId], references: [id], onDelete: SetNull)
+  interviewerId String?    @map("interviewer_id") @db.Uuid
+  interviewer   User?      @relation("InterviewerRooms", fields: [interviewerId], references: [id], onDelete: SetNull)
+  status        RoomStatus @default(ACTIVE)
+  language      String     @default("javascript") @db.VarChar(20)
+  scheduledFor  DateTime?  @map("scheduled_for") @db.Timestamptz()
+  notes         String?    @db.Text
+  startedAt     DateTime   @default(now()) @map("started_at") @db.Timestamptz()
+  endedAt       DateTime?  @map("ended_at") @db.Timestamptz()
+
+  submissions Submission[]
+  rubrics     Rubric[]
+
+  @@index([status])
+  @@index([candidateId])
+  @@index([interviewerId])
+  @@map("rooms")
+}
+
+model Submission {
+  id             String           @id @default(uuid()) @db.Uuid
+  roomId         String?          @map("room_id") @db.Uuid
+  room           Room?            @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  userId         String           @map("user_id") @db.Uuid
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId      String           @map("problem_id") @db.Uuid
+  problem        Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  language       String           @db.VarChar(20)
+  sourceCode     String           @map("source_code") @db.Text
+  explanation    String?          @db.Text
+  status         SubmissionStatus @default(QUEUED)
+  runtimeMs      Int?             @map("runtime_ms")
+  memoryKb       Int?             @map("memory_kb")
+  queueLatencyMs Int?             @map("queue_latency_ms")
+  passedCount    Int              @default(0) @map("passed_count")
+  totalCount     Int              @default(0) @map("total_count")
+  testResults    Json?            @map("test_results")
+  aiScorecard    Json?            @map("ai_scorecard")
+  flaggedReason  String?          @map("flagged_reason") @db.VarChar(255)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([userId, createdAt])
+  @@index([problemId])
+  @@index([status])
+  @@map("submissions")
+}
+
+model Rubric {
+  id               String   @id @default(uuid()) @db.Uuid
+  roomId           String   @map("room_id") @db.Uuid
+  room             Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  interviewerId    String   @map("interviewer_id") @db.Uuid
+  interviewer      User     @relation(fields: [interviewerId], references: [id], onDelete: Cascade)
+  problemSolving   Int      @map("problem_solving")
+  codeQuality      Int      @map("code_quality")
+  communication    Int
+  complexity       Int
+  recommendation   String   @db.VarChar(40)
+  feedbackNotes    String   @map("feedback_notes") @db.Text
+  codeAnnotations  Json?    @map("code_annotations")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@index([roomId])
+  @@map("rubrics")
+}
