@@ -18,6 +18,24 @@
 
 ---
 
+## Visual Demo Gallery
+
+> *High-contrast dark UI showcase mockups representing the PeerCode Arena monorepo across authentication, real-time CRDT coding, AI evaluation, and admin telemetry.*
+
+### 1. Landing Page & One-Click Role Demo Launcher
+![PeerCode Arena Landing Page Mockup](./docs/screenshots/hero-landing.png)
+
+### 2. Live Collaborative Coding Room (`/room/[roomCode]`)
+![PeerCode Arena Live Coding Room Mockup](./docs/screenshots/live-coding-room.png)
+
+### 3. Candidate Dashboard, Topic Radar & Structured AI Scorecard
+![PeerCode Arena AI Scorecard Mockup](./docs/screenshots/candidate-ai-scorecard.png)
+
+### 4. Admin BullMQ Telemetry & Structured Hiring Rubric Console
+![PeerCode Arena Admin Telemetry Mockup](./docs/screenshots/admin-telemetry.png)
+
+---
+
 ## The Problem PeerCode Arena Solves
 
 Preparing for and running technical coding interviews typically splits across disconnected tools:
