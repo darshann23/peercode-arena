@@ -18,4 +18,8 @@ jobs:
       - run: npm ci
       - run: npm run prisma:generate
       - run: npm run typecheck
+      - run: npm test
+        env:
+          JWT_SECRET: ci-test-secret-key-only
+          GEMINI_API_KEY: ""
       - run: npm run build

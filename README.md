@@ -12,6 +12,7 @@
 [![Next.js](https://img.shields.io/badge/Next.js-App_Router-09090b?style=flat&labelColor=09090b&color=ffffff)](https://nextjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-09090b?style=flat&labelColor=09090b&color=ffffff)](https://www.postgresql.org/)
 [![Redis](https://img.shields.io/badge/Redis-BullMQ-09090b?style=flat&labelColor=09090b&color=ffffff)](https://docs.bullmq.io/)
+[![Tests](https://img.shields.io/badge/Tests-8_Passing-09090b?style=flat&labelColor=09090b&color=ffffff)](./apps/api/tests/core.test.ts)
 
 </div>
 
@@ -231,8 +232,16 @@ npm run dev
 
 ---
 
+## Testing & Verification
+
+```bash
+npm test
+```
+
+Runs **8 automated unit tests** (`node:test` + `tsx`) covering JWT signing/verification, `jwtAuth` 401 guards, `requireRole` RBAC 401/403 checks, and the structured AI evaluator fallback scorecard.
+
 ## Future Extensions
-- [ ] **Automated Test Suite:** Add Vitest/Playwright tests covering room sync, RBAC guards, and queue transitions.
+- [ ] **E2E Room Tests:** Add Playwright tests covering real-time Yjs sync and BullMQ queue transitions.
 - [ ] **Live Deployment:** Host `apps/web` on Vercel and `apps/api` + PostgreSQL + Redis on Railway/Render/Fly.io.
 - [ ] **Visual Demo Gallery:** Add real screenshots of the Monaco CRDT room, AI scorecard, and admin telemetry dashboard.
 - [ ] **WebRTC Audio/Video:** Add lightweight peer-to-peer voice/video directly inside interview rooms.
